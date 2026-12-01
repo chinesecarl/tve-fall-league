@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TVE Fall League – Tabelle</title>
-  <meta name="description" content="Tabelle, Spieltage und Teams der TVE Fall League. Ergebnisse, Spielplan und Teamseiten auf einen Blick.">
-  <meta property="og:title" content="TVE Fall League">
-  <meta property="og:description" content="Tabelle, Spieltage und Teams der TVE Fall League.">
+  <title>TVE Fall League – Playoffs</title>
+  <meta name="description" content="Playoffs, Tabelle, Spieltage und Teams der TVE Fall League. Playoff-Baum, Ergebnisse und Spielplan auf einen Blick.">
+  <meta property="og:title" content="TVE Fall League – Winter-Playoffs">
+  <meta property="og:description" content="Playoff-Baum, Tabelle, Spieltage und Teams der TVE Fall League.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://chinesecarl.github.io/tve-fall-league/">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#f6f1e8">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6f1e8'/%3E%3Crect x='8' y='8' width='48' height='48' fill='none' stroke='%23211d17' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='24' fill='%23211d17' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2026-11-06a">
+  <meta name="theme-color" content="#0a1913">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f241b'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23d8b56a' stroke-width='2.5'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f0d595' text-anchor='middle'%3ETVE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=2026-12-01r">
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <div class="snow" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#tabelle" aria-label="TVE Fall League – zur Tabelle">
+      <a class="brand" href="#playoffs" aria-label="TVE Fall League – zu den Playoffs">
         <span class="brand-mark" aria-hidden="true">TVE</span>
         <span class="brand-text">
           <strong id="brandName">TVE Fall League</strong>
@@ -28,13 +29,14 @@
       </a>
 
       <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="#playoffs" data-tab="playoffs">Playoffs</a>
         <a href="#tabelle" data-tab="tabelle">Tabelle</a>
         <a href="#spieltage" data-tab="spieltage">Spieltage</a>
         <a href="#modus" data-tab="modus">Modus &amp; Teams</a>
       </nav>
 
       <button class="refresh" id="refreshBtn" type="button" aria-label="Daten aktualisieren" title="Daten aktualisieren">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 11a8 8 0 1 0-2.35 5.65"></path>
           <path d="M20 4v7h-7"></path>
         </svg>
@@ -45,26 +47,94 @@
   <main id="main" class="wrap" tabindex="-1">
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-    <section class="view" id="view-tabelle" aria-labelledby="title-tabelle">
-      <div class="hero">
-        <div class="hero-intro">
-          <p class="eyebrow" data-league-meta>TVE Fall League &middot; Saison 2026/27</p>
-          <h1 id="title-tabelle">Tabelle</h1>
+    <!-- Playoffs -->
+    <section class="view" id="view-playoffs" aria-labelledby="title-playoffs">
+      <div class="po-hero">
+        <svg class="po-hero-art" viewBox="0 0 1000 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="treeFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c3d30"/>
+              <stop offset="1" stop-color="#14302a" stop-opacity=".2"/>
+            </linearGradient>
+            <linearGradient id="treeNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#16362a"/>
+              <stop offset="1" stop-color="#0f251c"/>
+            </linearGradient>
+          </defs>
+          <g fill="url(#treeFar)">
+            <path d="M620 160l24-66 24 66z"/>
+            <path d="M700 160l30-82 30 82z"/>
+            <path d="M810 160l24-62 24 62z"/>
+            <path d="M895 160l32-88 32 88z"/>
+          </g>
+          <g fill="url(#treeNear)">
+            <path d="M658 160l32-90 32 90z"/>
+            <path d="M760 160l26-70 26 70z"/>
+            <path d="M846 160l36-102 36 102z"/>
+            <path d="M940 160l26-66 26 66z"/>
+          </g>
+        </svg>
+
+        <div class="po-hero-text">
+          <p class="kicker" data-league-meta>TVE Fall League &middot; Saison 2026/27</p>
+          <h1 id="title-playoffs">Winterplayoffs</h1>
+          <p class="lede">8 Teams im K.-o.-Baum um Platz 1 bis 8 &middot; Viertelfinale bis Finale</p>
         </div>
-        <div class="hero-side">
-          <div class="big" id="heroRound">–</div>
-          <div class="lbl">Aktueller Stand</div>
-          <div class="rule"></div>
-          <div class="small" id="heroSub">Lade Daten …</div>
+
+        <div class="po-next" id="poNext" aria-live="polite"></div>
+      </div>
+
+      <div class="block-head">
+        <h2>Playoff-Baum</h2>
+        <span class="block-meta">Setzliste aus der Vorrunde &middot; 1&ndash;8 &middot; 4&ndash;5 &middot; 2&ndash;7 &middot; 3&ndash;6</span>
+      </div>
+      <div id="bracket" class="bracket"></div>
+
+      <div class="block-head">
+        <h2>Platzierungsrunde 5&ndash;8</h2>
+        <span class="block-meta">Verlierer der Viertelfinals</span>
+      </div>
+      <div id="consolation" class="consolation"></div>
+
+      <div class="po-lower">
+        <section aria-labelledby="title-po-schedule">
+          <div class="block-head">
+            <h2 id="title-po-schedule">Spielplan</h2>
+            <span class="block-meta">Wer spielt wann auf welchem Feld</span>
+          </div>
+          <div id="poSchedule" class="po-schedule"></div>
+        </section>
+
+        <section aria-labelledby="title-po-places">
+          <div class="block-head">
+            <h2 id="title-po-places">Endplatzierung</h2>
+          </div>
+          <ol id="poPlaces" class="places"></ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- Tabelle -->
+    <section class="view" id="view-tabelle" aria-labelledby="title-tabelle" hidden>
+      <div class="page-hero">
+        <div class="page-hero-text">
+          <p class="kicker" data-league-meta>TVE Fall League &middot; Saison 2026/27</p>
+          <h1 id="title-tabelle">Tabelle</h1>
+          <p class="lede" id="heroLede"></p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-big" id="heroRound">&ndash;</div>
+          <div class="stat-label" id="heroLabel">Aktueller Stand</div>
+          <div class="stat-small" id="heroSub">Lade Daten &hellip;</div>
         </div>
       </div>
 
-      <div class="section-top">
-        <h2>Rangliste</h2>
-        <span class="section-meta">Siege &middot; direkter Vergleich &middot; Differenz</span>
+      <div class="block-head">
+        <h2>Rangliste Vorrunde</h2>
+        <span class="block-meta">Siege &middot; direkter Vergleich &middot; Differenz</span>
       </div>
       <div id="standings" class="standings-wrap"></div>
-      <p class="foot-note">S = Siege, N = Niederlagen, Diff = Punktedifferenz. Bei Punktgleichheit entscheidet zuerst der direkte Vergleich, danach die Punktedifferenz. Team antippen &ouml;ffnet alle Spiele.</p>
+      <p class="foot-note">S = Siege, N = Niederlagen, Diff = Punktedifferenz, Form = die letzten f&uuml;nf Spiele. Bei Punktgleichheit entscheidet zuerst der direkte Vergleich, danach die Punktedifferenz. Team antippen &ouml;ffnet alle Spiele.</p>
 
       <figure class="daily-quote" id="dailyQuote" hidden>
         <blockquote id="dailyQuoteText"></blockquote>
@@ -72,50 +142,56 @@
       </figure>
     </section>
 
+    <!-- Spieltage -->
     <section class="view" id="view-spieltage" aria-labelledby="title-spieltage" hidden>
-      <h1 class="sr-only" id="title-spieltage">Spieltage</h1>
-
-      <div class="section-top schedule-top">
-        <h2>Spieltag w&auml;hlen</h2>
-        <span class="section-meta" id="roundCount"></span>
+      <div class="page-hero is-compact">
+        <div class="page-hero-text">
+          <p class="kicker" id="roundCount"></p>
+          <h1 id="title-spieltage">Spieltage</h1>
+        </div>
       </div>
+
       <div class="round-bar" id="roundChips" role="group" aria-label="Spieltag ausw&auml;hlen"></div>
 
-      <div class="round-head">
+      <div class="block-head round-head">
         <h2 id="roundTitle">Spieltag 1</h2>
-        <span class="round-meta" id="roundMeta"></span>
+        <span class="block-meta" id="roundMeta"></span>
       </div>
-      <div id="roundMatches" class="match-list"></div>
+      <div id="roundMatches" class="round-matches"></div>
     </section>
 
+    <!-- Team -->
     <section class="view" id="view-team" aria-labelledby="title-team" hidden>
       <div class="team-hero" id="teamHero"></div>
       <div id="teamBody">
-        <div class="section-top">
+        <div class="block-head">
           <h2>Spiele</h2>
-          <span class="section-meta" id="teamGameMeta"></span>
+          <span class="block-meta" id="teamGameMeta"></span>
         </div>
-        <div id="teamGames" class="match-list"></div>
+        <div id="teamGames"></div>
         <p class="team-back"><a href="#tabelle">&larr; Zur&uuml;ck zur Tabelle</a></p>
       </div>
     </section>
 
+    <!-- Modus & Teams -->
     <section class="view" id="view-modus" aria-labelledby="title-modus" hidden>
-      <div class="page-hero">
-        <p class="eyebrow" data-league-meta>TVE Fall League &middot; Saison 2026/27</p>
-        <h1 id="title-modus">Modus &amp; Teams</h1>
+      <div class="page-hero is-compact">
+        <div class="page-hero-text">
+          <p class="kicker" data-league-meta>TVE Fall League &middot; Saison 2026/27</p>
+          <h1 id="title-modus">Modus &amp; Teams</h1>
+        </div>
       </div>
 
-      <div class="section-top">
+      <div class="block-head">
         <h2>Modus</h2>
-        <span class="section-meta" id="modeMeta">Saison 2026/27</span>
+        <span class="block-meta" id="modeMeta">Saison 2026/27</span>
       </div>
       <dl class="facts" id="modeFacts"></dl>
       <p class="format-note" id="formatNote" hidden></p>
 
-      <div class="section-top teams-top">
+      <div class="block-head">
         <h2>Teams</h2>
-        <span class="section-meta" id="teamCount"></span>
+        <span class="block-meta" id="teamCount"></span>
       </div>
       <div class="team-grid" id="teamGrid"></div>
     </section>
@@ -123,13 +199,13 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span class="status" role="status" aria-live="polite"><span class="dot demo" id="statusDot"></span><span id="dataStatus">Lade Daten …</span></span>
+      <span class="status" role="status" aria-live="polite"><span class="dot demo" id="statusDot"></span><span id="dataStatus">Lade Daten &hellip;</span></span>
       <span id="updatedAt"></span>
       <span class="footer-brand" id="footerBrand">TVE Fall League</span>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
-  <script src="app.js?v=2026-12-01a"></script>
+  <script src="app.js?v=2026-12-01r"></script>
 </body>
 </html>

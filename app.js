@@ -27,7 +27,7 @@ const DEFAULT_SETTINGS = {
   spiel_1_ende: "21:20",
   spiel_2_start: "21:30",
   spiel_2_ende: "22:05",
-  format_note: "7 Spieltage · 8 Teams auf 4 Feldern · 2 Spiele pro Team"
+  format_note: "Vorrunde: 7 Spieltage, 8 Teams auf 4 Feldern, 2 Spiele pro Team und Montag. Playoffs: Viertelfinale 1–8, 4–5, 2–7 und 3–6, danach Halbfinale, Finale und Platzierungsspiele. Alle Plätze von 1 bis 8 werden ausgespielt."
 };
 
 const LEAGUE_TEAMS = [
@@ -99,6 +99,47 @@ const LEAGUE_MATCHES = [
   { match_id: "R07G7", round: 7, game_no: 7, home_team_id: "AB", away_team_id: "BI", home_score: 11, away_score: 3, status: "finished" },
   { match_id: "R07G8", round: 7, game_no: 8, home_team_id: "WB", away_team_id: "GI", home_score: 11, away_score: 9, status: "finished" }
 ];
+
+/* =========================================================
+   Playoffs
+   Die Teams werden automatisch aus dem Endstand der Vorrunde gesetzt.
+   home/away:  "seed:1"     = Platz 1 der Vorrunde
+               "winner:VF1" = Sieger von Spiel VF1
+               "loser:VF1"  = Verlierer von Spiel VF1
+   slot 1 = erstes Spiel (spiel_1_start), slot 2 = zweites Spiel (spiel_2_start).
+   Ergebnis eintragen: home_score, away_score und status: "finished".
+   ========================================================= */
+const PLAYOFF_DAYS = [
+  { day: 1, date: "2026-12-07", title: "Playoff-Montag", note: "" },
+  { day: 2, date: "2026-12-14", title: "Finalmontag", note: "" }
+];
+
+const PLAYOFF_MATCHES = [
+  { match_id: "VF1", stage: "vf", day: 1, slot: 1, field: 1, home: "seed:1", away: "seed:8", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "VF2", stage: "vf", day: 1, slot: 1, field: 2, home: "seed:4", away: "seed:5", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "VF3", stage: "vf", day: 1, slot: 1, field: 3, home: "seed:2", away: "seed:7", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "VF4", stage: "vf", day: 1, slot: 1, field: 4, home: "seed:3", away: "seed:6", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "HF1", stage: "hf", day: 1, slot: 2, field: 1, home: "winner:VF1", away: "winner:VF2", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "HF2", stage: "hf", day: 1, slot: 2, field: 2, home: "winner:VF3", away: "winner:VF4", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "PL1", stage: "pl", day: 1, slot: 2, field: 3, home: "loser:VF1", away: "loser:VF2", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "PL2", stage: "pl", day: 1, slot: 2, field: 4, home: "loser:VF3", away: "loser:VF4", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "F", stage: "final", day: 2, slot: 1, field: 1, home: "winner:HF1", away: "winner:HF2", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "P3", stage: "p3", day: 2, slot: 1, field: 2, home: "loser:HF1", away: "loser:HF2", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "P5", stage: "p5", day: 2, slot: 1, field: 3, home: "winner:PL1", away: "winner:PL2", home_score: "", away_score: "", status: "scheduled" },
+  { match_id: "P7", stage: "p7", day: 2, slot: 1, field: 4, home: "loser:PL1", away: "loser:PL2", home_score: "", away_score: "", status: "scheduled" }
+];
+
+const PLAYOFF_STAGES = {
+  vf: { name: "Viertelfinale", short: "VF", numbered: true },
+  hf: { name: "Halbfinale", short: "HF", numbered: true },
+  pl: { name: "Platzierung 5–8", short: "PL", numbered: true },
+  final: { name: "Finale", short: "Finale" },
+  p3: { name: "Spiel um Platz 3", short: "Platz 3" },
+  p5: { name: "Spiel um Platz 5", short: "Platz 5" },
+  p7: { name: "Spiel um Platz 7", short: "Platz 7" }
+};
+
+const PLACEMENT_STAGES = { final: 1, p3: 3, p5: 5, p7: 7 };
 
 const TEAM_QUOTES = {
   TU: [
@@ -236,15 +277,17 @@ const STATUS = {
   cancelled: { label: "Abgesagt", cls: "is-cancelled" }
 };
 
-const TABS = ["tabelle", "spieltage", "modus"];
-const TAB_TITLES = { tabelle: "Tabelle", spieltage: "Spieltage", modus: "Modus & Teams" };
+const TABS = ["playoffs", "tabelle", "spieltage", "modus"];
+const DEFAULT_TAB = "playoffs";
+const TAB_TITLES = { playoffs: "Playoffs", tabelle: "Tabelle", spieltage: "Spieltage", modus: "Modus & Teams" };
 
 const state = {
   teams: [],
   matches: [],
+  playoffs: [],
   players: [],
   settings: { ...DEFAULT_SETTINGS },
-  tab: "tabelle",
+  tab: DEFAULT_TAB,
   teamId: null,
   round: null,
   roundTouched: false,
@@ -441,6 +484,33 @@ function normalizeSettings(rows) {
   return settings;
 }
 
+function normalizePlayoffMatches(rows) {
+  return rows
+    .map(row => {
+      const homeScore = parseScore(row.home_score);
+      const awayScore = parseScore(row.away_score);
+      let status = clean(row.status).toLowerCase();
+
+      if (!Object.prototype.hasOwnProperty.call(STATUS, status)) {
+        status = homeScore !== null && awayScore !== null ? "finished" : "scheduled";
+      }
+
+      return {
+        id: clean(row.match_id).toUpperCase(),
+        stage: clean(row.stage).toLowerCase(),
+        day: toInt(row.day) || 1,
+        slot: toInt(row.slot) || 1,
+        field: toInt(row.field),
+        homeRef: clean(row.home),
+        awayRef: clean(row.away),
+        homeScore,
+        awayScore,
+        status
+      };
+    })
+    .filter(match => match.id && match.homeRef && match.awayRef);
+}
+
 /* =========================================================
    Daten laden
    ========================================================= */
@@ -492,6 +562,7 @@ async function loadData() {
     }
 
     state.settings = normalizeSettings(settingsRows.length ? settingsRows : LEAGUE_SETTINGS_ROWS);
+    state.playoffs = normalizePlayoffMatches(PLAYOFF_MATCHES);
 
     const missingLabels = ["teams", "matches"]
       .filter(key => byKey[key].reason === "missing")
@@ -521,6 +592,7 @@ async function loadData() {
     state.teams = [];
     state.matches = [];
     state.players = [];
+    state.playoffs = [];
     state.demo = { missingLabels: [], failed: ["Daten"], blocked: true };
     state.status = "error";
     state.updatedAt = new Date();
@@ -706,6 +778,157 @@ function compareMatches(a, b) {
   return (a.gameNo || 0) - (b.gameNo || 0) || a.id.localeCompare(b.id);
 }
 
+function isRegularSeasonComplete() {
+  return state.matches.length > 0 && state.matches.every(match =>
+    match.status === "cancelled" ||
+    (match.status === "finished" && match.homeScore !== null && match.awayScore !== null)
+  );
+}
+
+function slotTime(slot) {
+  return clean(slot === 2 ? state.settings.spiel_2_start : state.settings.spiel_1_start);
+}
+
+function chunk(list, size) {
+  const parts = [];
+  for (let index = 0; index < list.length; index += size) parts.push(list.slice(index, index + size));
+  return parts;
+}
+
+function teamForm(teamId, count = 5) {
+  return getFinishedMatches()
+    .filter(match => match.home === teamId || match.away === teamId)
+    .sort((a, b) => (a.round || 0) - (b.round || 0) || compareMatches(a, b))
+    .slice(-count)
+    .map(match => {
+      const own = match.home === teamId ? match.homeScore : match.awayScore;
+      const other = match.home === teamId ? match.awayScore : match.homeScore;
+      return own > other;
+    });
+}
+
+/* =========================================================
+   Playoffs berechnen
+   ========================================================= */
+function playoffDay(day) {
+  return PLAYOFF_DAYS.find(entry => entry.day === day) || { day, date: "", title: `Playoff-Tag ${day}`, note: "" };
+}
+
+function parseDay(value) {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean(value));
+  return parts ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])) : null;
+}
+
+function formatDayLong(value) {
+  const date = parseDay(value);
+  return date ? date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) : "";
+}
+
+function formatDayShort(value) {
+  const date = parseDay(value);
+  return date ? date.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }) : "";
+}
+
+function daysUntil(value) {
+  const date = parseDay(value);
+  if (!date) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((date - today) / 86400000);
+}
+
+function countdownLabel(days) {
+  if (days === null) return "";
+  if (days < 0) return "Ergebnisse folgen";
+  if (days === 0) return "Heute";
+  if (days === 1) return "Morgen";
+  return `in ${days} Tagen`;
+}
+
+function playoffNumber(id) {
+  return (clean(id).match(/\d+$/) || [""])[0];
+}
+
+function playoffShortName(id) {
+  const match = state.playoffs.find(candidate => candidate.id === id);
+  const stage = match && PLAYOFF_STAGES[match.stage];
+  if (!stage) return id;
+  const number = playoffNumber(id);
+  return stage.numbered && number ? `${stage.short} ${number}` : stage.short;
+}
+
+function playoffTitle(match) {
+  const stage = PLAYOFF_STAGES[match.stage];
+  if (!stage) return match.id;
+  const number = playoffNumber(match.id);
+  return stage.numbered && number ? `${stage.name} ${number}` : stage.name;
+}
+
+function playoffCardName(match) {
+  const stage = PLAYOFF_STAGES[match.stage];
+  if (!stage) return match.id;
+  if (stage.numbered || match.stage === "p5" || match.stage === "p7") {
+    return playoffShortName(match.id);
+  }
+  return playoffTitle(match);
+}
+
+function resolvePlayoffSide(ref, seeds, results) {
+  const [kind, key = ""] = ref.includes(":") ? ref.split(":") : ["team", ref];
+  const type = kind.trim().toLowerCase();
+  const value = key.trim().toUpperCase();
+
+  if (type === "seed") {
+    const seed = toInt(value);
+    const id = seeds[seed - 1];
+    return id ? { team: teamById(id), seed } : { placeholder: `Platz ${seed} der Vorrunde`, seed };
+  }
+
+  if (type === "winner" || type === "loser") {
+    const source = results.get(value);
+    const pick = source && (type === "winner" ? source.winner : source.loser);
+    if (pick) return { team: pick.team, seed: pick.seed };
+    return { placeholder: `${type === "winner" ? "Sieger" : "Verlierer"} ${playoffShortName(value)}` };
+  }
+
+  return { team: teamById(value), seed: seeds.indexOf(value) + 1 || null };
+}
+
+function resolvePlayoffs() {
+  const seeds = computeStandings().map(row => row.team.id);
+  const results = new Map();
+
+  return state.playoffs.map(match => {
+    const home = resolvePlayoffSide(match.homeRef, seeds, results);
+    const away = resolvePlayoffSide(match.awayRef, seeds, results);
+    const hasScore = match.status === "finished" && match.homeScore !== null && match.awayScore !== null;
+    let winner = null;
+    let loser = null;
+
+    if (hasScore && home.team && away.team && match.homeScore !== match.awayScore) {
+      [winner, loser] = match.homeScore > match.awayScore ? [home, away] : [away, home];
+    }
+
+    const resolved = { ...match, home, away, hasScore, winner, loser };
+    results.set(match.id, resolved);
+    return resolved;
+  });
+}
+
+function playoffPlacements(resolved) {
+  const rows = [];
+
+  resolved.forEach(match => {
+    const base = PLACEMENT_STAGES[match.stage];
+    if (!base) return;
+    const title = playoffTitle(match);
+    rows.push({ place: base, team: match.winner ? match.winner.team : null, hint: `Sieger ${title}` });
+    rows.push({ place: base + 1, team: match.loser ? match.loser.team : null, hint: `Verlierer ${title}` });
+  });
+
+  return rows.sort((a, b) => a.place - b.place);
+}
+
 /* =========================================================
    Rendern
    ========================================================= */
@@ -714,13 +937,14 @@ function render() {
   state.tab = route.tab;
   state.teamId = route.teamId;
 
-  if (route.tab === "tabelle" && location.hash.startsWith("#team/")) {
-    history.replaceState(null, "", "#tabelle");
+  if (route.tab === DEFAULT_TAB && location.hash.startsWith("#team/")) {
+    history.replaceState(null, "", `#${DEFAULT_TAB}`);
   }
 
   showView();
   renderChrome();
   renderNotice();
+  renderPlayoffs();
   renderTabelle();
   renderSpieltage();
   renderModus();
@@ -740,10 +964,10 @@ function parseRoute() {
     }
     return teamId
       ? { tab: "team", teamId }
-      : { tab: "tabelle", teamId: null };
+      : { tab: DEFAULT_TAB, teamId: null };
   }
 
-  return { tab: TABS.includes(hash) ? hash : "tabelle", teamId: null };
+  return { tab: TABS.includes(hash) ? hash : DEFAULT_TAB, teamId: null };
 }
 
 const VIEWS = [...TABS, "team"];
@@ -781,7 +1005,7 @@ function renderChrome() {
 
   document.title = state.tab === "team"
     ? `${league} – ${state.teams.find(team => team.id === state.teamId)?.name || "Team nicht gefunden"}`
-    : `${league} – ${TAB_TITLES[state.tab] || "Tabelle"}`;
+    : `${league} – ${TAB_TITLES[state.tab] || "Playoffs"}`;
 }
 
 function renderNotice() {
@@ -798,15 +1022,257 @@ function renderNotice() {
   element.hidden = !text;
 }
 
+/* ---------- Playoffs ---------- */
+function renderPlayoffs() {
+  const bracket = $("#bracket");
+  if (!bracket) return;
+
+  const resolved = resolvePlayoffs();
+  const byStage = stage => resolved
+    .filter(match => match.stage === stage)
+    .sort((a, b) => a.id.localeCompare(b.id, "de", { numeric: true }));
+
+  renderPlayoffHero(resolved);
+
+  if (!resolved.length) {
+    bracket.innerHTML = emptyState("Noch keine Playoff-Spiele", "Der Playoff-Baum erscheint, sobald die Spiele eingetragen sind.");
+    $("#consolation").innerHTML = "";
+    $("#poSchedule").innerHTML = "";
+    $("#poPlaces").innerHTML = "";
+    return;
+  }
+
+  const quarter = byStage("vf");
+  const semi = byStage("hf");
+  const final = byStage("final");
+  const third = byStage("p3");
+
+  bracket.innerHTML = `
+    <div class="bk-col bk-col-vf">
+      ${bracketHead("Viertelfinale", quarter)}
+      <div class="bk-body">
+        ${chunk(quarter, 2).map(pair => `
+          <div class="bk-slot"><div class="bk-pair">${pair.map(match => bracketCard(match)).join("")}</div></div>
+        `).join("")}
+      </div>
+    </div>
+    <div class="bk-col bk-col-hf">
+      ${bracketHead("Halbfinale", semi)}
+      <div class="bk-body">
+        ${semi.map(match => `<div class="bk-slot">${bracketCard(match)}</div>`).join("")}
+      </div>
+    </div>
+    <div class="bk-col bk-col-f">
+      ${bracketHead("Finale", final)}
+      <div class="bk-body bk-final-body">
+        <div class="bk-final-top"></div>
+        <div class="bk-final-mid">${final.map(match => bracketCard(match, "is-final")).join("")}</div>
+        <div class="bk-final-bottom">${third.map(match => bracketCard(match, "is-third")).join("")}</div>
+      </div>
+    </div>
+  `;
+
+  const placementRound = byStage("pl");
+  const placementFinals = [...byStage("p5"), ...byStage("p7")];
+
+  $("#consolation").innerHTML = [
+    ["Halbfinale 5–8", placementRound],
+    ["Spiele um Platz 5 und 7", placementFinals]
+  ]
+    .filter(([, matches]) => matches.length)
+    .map(([title, matches]) => `
+      <div class="cons-col">
+        ${bracketHead(title, matches)}
+        <div class="cons-cards">${matches.map(match => bracketCard(match)).join("")}</div>
+      </div>
+    `).join("");
+
+  $("#poSchedule").innerHTML = playoffSchedule(resolved);
+
+  $("#poPlaces").innerHTML = playoffPlacements(resolved).map(row => `
+    <li class="place ${row.place === 1 ? "is-first" : ""} ${row.team ? "" : "is-open"}">
+      <span class="place-no">${row.place}</span>
+      ${row.team
+        ? `<a class="place-team" href="#team/${encodeURIComponent(row.team.id)}"><span class="swatch" style="background:${row.team.color}" aria-hidden="true"></span>${escapeHtml(row.team.name)}</a>`
+        : `<span class="place-team">${escapeHtml(row.hint)}</span>`}
+    </li>
+  `).join("");
+}
+
+function bracketHead(title, matches) {
+  const first = matches[0];
+  const time = first ? slotTime(first.slot) : "";
+  const when = first
+    ? [formatDayShort(playoffDay(first.day).date), time ? `${time} Uhr` : ""].filter(Boolean).join(" · ")
+    : "";
+
+  return `<div class="bk-head"><h3>${escapeHtml(title)}</h3><span>${escapeHtml(when)}</span></div>`;
+}
+
+function bracketCard(match, extra = "") {
+  const status = match.hasScore
+    ? "Endstand"
+    : match.status === "postponed" || match.status === "cancelled"
+      ? STATUS[match.status].label
+      : "";
+  const meta = [match.field ? `Feld ${match.field}` : "", status].filter(Boolean).join(" · ");
+
+  return `
+    <article class="bk-card ${extra} ${match.hasScore ? "is-done" : ""}">
+      <header class="bk-card-head">
+        <span>${escapeHtml(playoffCardName(match))}</span>
+        <span>${escapeHtml(meta)}</span>
+      </header>
+      ${bracketRow(match.home, match.homeScore, match)}
+      ${bracketRow(match.away, match.awayScore, match)}
+    </article>
+  `;
+}
+
+function bracketRow(side, score, match) {
+  if (!side.team) {
+    return `
+      <div class="bk-row is-tbd">
+        <span class="bk-seed" aria-hidden="true"></span>
+        <span class="bk-name">${escapeHtml(side.placeholder)}</span>
+        <span class="bk-score">–</span>
+      </div>
+    `;
+  }
+
+  const won = match.winner && match.winner.team.id === side.team.id;
+  const lost = match.loser && match.loser.team.id === side.team.id;
+
+  return `
+    <a class="bk-row ${won ? "is-win" : ""} ${lost ? "is-loss" : ""}" href="#team/${encodeURIComponent(side.team.id)}" style="--team:${side.team.color}">
+      <span class="bk-seed">${side.seed ? `<span class="sr-only">Setzplatz </span>${side.seed}` : ""}</span>
+      <span class="bk-name">${escapeHtml(side.team.name)}</span>
+      <span class="bk-score">${match.hasScore ? fmtScore(score) : "–"}</span>
+    </a>
+  `;
+}
+
+function renderPlayoffHero(resolved) {
+  const host = $("#poNext");
+  if (!host) return;
+
+  const final = resolved.find(match => match.stage === "final");
+
+  if (final && final.winner) {
+    const champion = final.winner.team;
+    const high = Math.max(final.homeScore, final.awayScore);
+    const low = Math.min(final.homeScore, final.awayScore);
+    host.innerHTML = `
+      <p class="next-kicker">Meister ${escapeHtml(state.settings.season ? `Saison ${state.settings.season}` : "")}</p>
+      <p class="next-champ"><span class="swatch" style="background:${champion.color}" aria-hidden="true"></span>${escapeHtml(champion.name)}</p>
+      <p class="next-sub">Finale ${fmtScore(high)}:${fmtScore(low)} gegen ${escapeHtml(final.loser.team.name)}</p>
+    `;
+    return;
+  }
+
+  const open = resolved.filter(match => !match.hasScore && match.status !== "cancelled");
+
+  if (!open.length) {
+    host.innerHTML = `<p class="next-kicker">Playoffs</p><p class="next-date">Noch keine Termine</p>`;
+    return;
+  }
+
+  const dayNo = Math.min(...open.map(match => match.day));
+  const day = playoffDay(dayNo);
+  const matches = resolved.filter(match => match.day === dayNo);
+  const slots = [...new Set(matches.map(match => match.slot))].sort((a, b) => a - b);
+  const days = daysUntil(day.date);
+
+  const program = slots.map(slot => {
+    const stages = [...new Set(matches
+      .filter(match => match.slot === slot)
+      .map(match => (PLAYOFF_STAGES[match.stage] || { name: match.stage }).name))];
+    return `<li><span>${escapeHtml(slotTime(slot) || `Spiel ${slot}`)}</span>${escapeHtml(stages.join(" · "))}</li>`;
+  }).join("");
+
+  let count = "";
+  if (days === 0) count = `<div class="next-count is-today"><strong>Heute</strong></div>`;
+  else if (days > 0) count = `<div class="next-count"><strong>${days}</strong><span>${days === 1 ? "Tag" : "Tage"}</span></div>`;
+
+  host.innerHTML = `
+    <div class="next-top">
+      <div>
+        <p class="next-kicker">Nächster Termin · ${escapeHtml(day.title)}</p>
+        <p class="next-date">${escapeHtml(formatDayLong(day.date) || day.title)}</p>
+      </div>
+      ${count}
+    </div>
+    <ul class="next-program">${program}</ul>
+  `;
+}
+
+function playoffSchedule(resolved) {
+  const days = [...new Set(resolved.map(match => match.day))].sort((a, b) => a - b);
+
+  return days.map(dayNo => {
+    const day = playoffDay(dayNo);
+    const matches = resolved.filter(match => match.day === dayNo);
+    const slots = [...new Set(matches.map(match => match.slot))].sort((a, b) => a - b);
+    const done = matches.every(match => match.hasScore || match.status === "cancelled");
+    const badge = done ? "Gespielt" : countdownLabel(daysUntil(day.date));
+
+    return `
+      <article class="day-card">
+        <header class="day-head">
+          <div>
+            <p class="day-kicker">${escapeHtml(day.title)}</p>
+            <h3>${escapeHtml(formatDayLong(day.date) || day.title)}</h3>
+          </div>
+          ${badge ? `<span class="day-badge ${done ? "is-done" : ""}">${escapeHtml(badge)}</span>` : ""}
+        </header>
+        ${slots.map(slot => `
+          <div class="slot">
+            <div class="slot-time">${escapeHtml(slotTime(slot) || `Spiel ${slot}`)}</div>
+            <ul class="slot-list">
+              ${matches
+                .filter(match => match.slot === slot)
+                .sort((a, b) => (a.field || 0) - (b.field || 0))
+                .map(scheduleLine)
+                .join("")}
+            </ul>
+          </div>
+        `).join("")}
+        ${day.note ? `<p class="day-note">${escapeHtml(day.note)}</p>` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+function scheduleLine(match) {
+  const name = side => side.team
+    ? `<a href="#team/${encodeURIComponent(side.team.id)}">${escapeHtml(side.team.name)}</a>`
+    : `<em>${escapeHtml(side.placeholder)}</em>`;
+
+  return `
+    <li>
+      <span class="sl-field">${match.field ? `Feld ${match.field}` : ""}</span>
+      <span class="sl-stage">${escapeHtml(playoffShortName(match.id))}</span>
+      <span class="sl-teams">${name(match.home)}<i>–</i>${name(match.away)}</span>
+      ${match.hasScore ? `<span class="sl-score">${fmtScore(match.homeScore)}:${fmtScore(match.awayScore)}</span>` : ""}
+    </li>
+  `;
+}
+
+/* ---------- Tabelle ---------- */
 function renderTabelle() {
   const finished = getFinishedMatches();
   const latest = latestFinishedRound();
+  const complete = isRegularSeasonComplete();
   const updated = state.updatedAt ? formatTime(state.updatedAt) : "–";
 
-  $("#heroRound").textContent = latest ? `Spieltag ${latest}` : "Saisonstart";
+  $("#heroRound").textContent = complete ? "Endstand" : latest ? `Spieltag ${latest}` : "Saisonstart";
+  $("#heroLabel").textContent = complete ? "Vorrunde abgeschlossen" : "Aktueller Stand";
   $("#heroSub").innerHTML =
     `${state.teams.length} Teams · ${finished.length} ${finished.length === 1 ? "Spiel" : "Spiele"} gespielt` +
     `<br>Aktualisiert ${escapeHtml(updated)} Uhr`;
+  $("#heroLede").textContent = complete
+    ? "Die Vorrunde ist gespielt. Diese Reihenfolge ist die Setzliste für die Playoffs."
+    : "Die Rangliste wird automatisch aus allen gespielten Spielen berechnet.";
 
   const host = $("#standings");
 
@@ -831,6 +1297,7 @@ function renderTabelle() {
           <th class="num">S</th>
           <th class="num">N</th>
           <th class="num">Diff</th>
+          <th class="form-col hide-sm">Form</th>
         </tr>
       </thead>
       <tbody>
@@ -846,9 +1313,10 @@ function standingsRow(row, index) {
   const rank = index + 1;
   const diffClass = row.diff > 0 ? "plus" : row.diff < 0 ? "minus" : "";
   const leader = rank === 1 && row.played > 0;
+  const form = teamForm(row.team.id);
 
   return `
-    <tr class="${leader ? "is-leader" : ""}" data-team="${escapeHtml(row.team.id)}">
+    <tr class="${leader ? "is-leader" : ""}" data-team="${escapeHtml(row.team.id)}" style="--team:${row.team.color}">
       <td><span class="rank">${rank}</span></td>
       <td>
         <a class="team team-link" href="#team/${encodeURIComponent(row.team.id)}">
@@ -861,10 +1329,17 @@ function standingsRow(row, index) {
       <td class="num">${row.wins}</td>
       <td class="num">${row.losses}</td>
       <td class="num diff ${diffClass}">${formatDiff(row.diff)}</td>
+      <td class="form-col hide-sm">
+        <span class="form">
+          ${form.map(win => `<i class="${win ? "w" : "l"}" aria-hidden="true"></i>`).join("")}
+          <span class="sr-only">Letzte Spiele: ${form.map(win => (win ? "Sieg" : "Niederlage")).join(", ")}</span>
+        </span>
+      </td>
     </tr>
   `;
 }
 
+/* ---------- Spieltage ---------- */
 function renderSpieltage() {
   const rounds = roundNumbers();
 
@@ -878,7 +1353,7 @@ function renderSpieltage() {
       aria-pressed="${round === state.round}" aria-label="Spieltag ${round}">${round}</button>
   `).join("");
 
-  $("#roundCount").textContent = `1 bis ${rounds[rounds.length - 1]}`;
+  $("#roundCount").textContent = `Vorrunde · Spieltag 1 bis ${rounds[rounds.length - 1]}`;
   $("#roundTitle").textContent = `Spieltag ${state.round}`;
 
   const matches = state.matches
@@ -890,8 +1365,23 @@ function renderSpieltage() {
     ? `${matches.length} ${matches.length === 1 ? "Spiel" : "Spiele"}${finished ? ` · ${finished} gespielt` : ""}`
     : "Noch keine Spiele eingetragen";
 
+  const groups = [1, 2]
+    .map(slot => ({ slot, matches: matches.filter(match => (match.gameNo > 4 ? 2 : 1) === slot) }))
+    .filter(group => group.matches.length);
+
   $("#roundMatches").innerHTML = matches.length
-    ? matches.map(matchRow).join("")
+    ? groups.map(group => {
+      const time = slotTime(group.slot);
+      return `
+        <div class="slot-group">
+          <div class="slot-group-head">
+            <span class="slot-chip">${escapeHtml(time ? `${time} Uhr` : `Spiel ${group.slot}`)}</span>
+            <span>${group.slot === 1 ? "Erstes Spiel" : "Zweites Spiel"}</span>
+          </div>
+          <div class="match-grid">${group.matches.map(match => matchRow(match, { withTime: false })).join("")}</div>
+        </div>
+      `;
+    }).join("")
     : `<p class="empty-note">Für Spieltag ${state.round} sind noch keine Spiele eingetragen.</p>`;
 
   const active = chips.querySelector('[aria-pressed="true"]');
@@ -900,37 +1390,77 @@ function renderSpieltage() {
   }
 }
 
-function matchRow(match) {
-  const home = teamById(match.home);
-  const away = teamById(match.away);
+function matchRow(match, { withTime = true } = {}) {
   const status = STATUS[match.status] || STATUS.scheduled;
   const hasScore = match.status === "finished" && match.homeScore !== null && match.awayScore !== null;
-  const homeWin = hasScore && match.homeScore > match.awayScore;
-  const awayWin = hasScore && match.awayScore > match.homeScore;
-  const slot = clean(match.gameNo > 4 ? state.settings.spiel_2_start : state.settings.spiel_1_start);
-  const when = slot || (match.gameNo ? `Spiel ${match.gameNo}` : "Spiel");
-  const label = `${when} · ${status.label}`;
+  const time = slotTime(match.gameNo > 4 ? 2 : 1);
+  const label = withTime && time ? `${time} Uhr` : match.gameNo ? `Spiel ${match.gameNo}` : "Spiel";
+
+  return matchCard({
+    home: { team: teamById(match.home) },
+    away: { team: teamById(match.away) },
+    homeScore: match.homeScore,
+    awayScore: match.awayScore,
+    hasScore,
+    label,
+    status: status.label,
+    statusCls: status.cls
+  });
+}
+
+function playoffMatchRow(match) {
+  const day = playoffDay(match.day);
+  const time = slotTime(match.slot);
+  const status = match.hasScore ? STATUS.finished : STATUS[match.status] || STATUS.scheduled;
+  const when = [formatDayShort(day.date), time ? `${time} Uhr` : "", match.field ? `Feld ${match.field}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+
+  return matchCard({
+    home: match.home,
+    away: match.away,
+    homeScore: match.homeScore,
+    awayScore: match.awayScore,
+    hasScore: match.hasScore,
+    label: `${playoffTitle(match)} · ${when}`,
+    status: status.label,
+    statusCls: status.cls,
+    extra: "is-playoff"
+  });
+}
+
+function matchCard({ home, away, homeScore, awayScore, hasScore, label, status, statusCls = "", extra = "" }) {
+  const homeWin = hasScore && homeScore > awayScore;
+  const awayWin = hasScore && awayScore > homeScore;
 
   return `
-    <article class="match">
+    <article class="match ${extra}">
+      <div class="match-top">
+        <span class="match-label">${escapeHtml(label)}</span>
+        <span class="match-status ${statusCls}">${escapeHtml(status)}</span>
+      </div>
       <div class="match-main">
-        <div class="match-side home ${homeWin ? "win" : awayWin ? "loss" : ""}">
-          <a class="match-team" href="#team/${encodeURIComponent(home.id)}">${escapeHtml(home.name)}</a>
-          <span class="swatch" style="background:${home.color}" aria-hidden="true"></span>
-        </div>
-        <div class="match-mid">
-          <span class="match-label ${status.cls}">${label}</span>
-          <span class="match-score ${hasScore ? "" : "is-empty"}">
-            ${hasScore ? `${fmtScore(match.homeScore)}<i>:</i>${fmtScore(match.awayScore)}` : "–:–"}
-          </span>
-        </div>
-        <div class="match-side away ${awayWin ? "win" : homeWin ? "loss" : ""}">
-          <span class="swatch" style="background:${away.color}" aria-hidden="true"></span>
-          <a class="match-team" href="#team/${encodeURIComponent(away.id)}">${escapeHtml(away.name)}</a>
-        </div>
+        ${matchSide(home, "home", homeWin, awayWin)}
+        <span class="match-score ${hasScore ? "" : "is-empty"}">
+          ${hasScore ? `${fmtScore(homeScore)}<i>:</i>${fmtScore(awayScore)}` : "–:–"}
+        </span>
+        ${matchSide(away, "away", awayWin, homeWin)}
       </div>
     </article>
   `;
+}
+
+function matchSide(side, position, win, loss) {
+  const cls = `match-side ${position} ${win ? "win" : loss ? "loss" : ""}`;
+
+  if (!side.team) {
+    return `<div class="${cls} is-tbd"><span class="match-team">${escapeHtml(side.placeholder)}</span></div>`;
+  }
+
+  const team = side.team;
+  const swatch = `<span class="swatch" style="background:${team.color}" aria-hidden="true"></span>`;
+  const link = `<a class="match-team" href="#team/${encodeURIComponent(team.id)}">${escapeHtml(team.name)}</a>`;
+  return `<div class="${cls}">${position === "home" ? link + swatch : swatch + link}</div>`;
 }
 
 /* =========================================================
@@ -979,6 +1509,7 @@ function renderTeam() {
 
   if (!team) {
     body.hidden = true;
+    host.style.removeProperty("--team");
     host.innerHTML = `
       <a class="back-link" href="#tabelle">&larr; Tabelle</a>
       <h1 id="title-team" class="team-missing-title">Team nicht gefunden</h1>
@@ -990,11 +1521,18 @@ function renderTeam() {
   }
 
   body.hidden = false;
+  host.style.setProperty("--team", team.color);
 
   const standings = computeStandings();
   const rank = standings.findIndex(row => row.team.id === team.id);
   const row = standings[rank] || { played: 0, wins: 0, losses: 0, diff: 0 };
   const quote = teamQuote(team.id);
+  const resolved = resolvePlayoffs();
+  const placement = playoffPlacements(resolved).find(entry => entry.team && entry.team.id === team.id);
+  const playoffGames = resolved.filter(match =>
+    (match.home.team && match.home.team.id === team.id) ||
+    (match.away.team && match.away.team.id === team.id)
+  );
 
   host.innerHTML = `
     <a class="back-link" href="#tabelle">&larr; Tabelle</a>
@@ -1004,10 +1542,10 @@ function renderTeam() {
       <span class="team-code">${escapeHtml(team.short)}</span>
     </div>
     <dl class="team-facts">
-      <div><dt>Platz</dt><dd>${rank >= 0 ? rank + 1 : "–"}</dd></div>
-      <div><dt>Spiele</dt><dd>${row.played}</dd></div>
+      <div><dt>Platz Vorrunde</dt><dd>${rank >= 0 ? rank + 1 : "–"}</dd></div>
       <div><dt>Bilanz</dt><dd>${row.wins}–${row.losses}</dd></div>
       <div><dt>Diff</dt><dd class="${row.diff > 0 ? "plus" : row.diff < 0 ? "minus" : ""}">${formatDiff(row.diff)}</dd></div>
+      <div><dt>Endplatz</dt><dd>${placement ? placement.place : "–"}</dd></div>
     </dl>
     ${quote ? `<figure class="team-quote"><blockquote>„${escapeHtml(quote)}“</blockquote></figure>` : ""}
   `;
@@ -1018,13 +1556,12 @@ function renderTeam() {
 
   const finished = matches.filter(match =>
     match.status === "finished" && match.homeScore !== null && match.awayScore !== null
-  ).length;
+  ).length + playoffGames.filter(match => match.hasScore).length;
+  const total = matches.length + playoffGames.length;
 
-  $("#teamGameMeta").textContent = matches.length
-    ? `${matches.length} Spiele · ${finished} gespielt`
-    : "";
+  $("#teamGameMeta").textContent = total ? `${total} Spiele · ${finished} gespielt` : "";
 
-  if (!matches.length) {
+  if (!total) {
     gamesHost.innerHTML = `<p class="empty-note">Für dieses Team sind noch keine Spiele eingetragen.</p>`;
     return;
   }
@@ -1035,19 +1572,31 @@ function renderTeam() {
     rounds.get(match.round).push(match);
   });
 
-  gamesHost.innerHTML = [...rounds.entries()].map(([round, roundMatches]) => `
+  const playoffHtml = playoffGames.length ? `
+    <section class="team-round is-playoff">
+      <div class="team-round-head">
+        <h3>Playoffs</h3>
+        <span>${playoffGames.length} ${playoffGames.length === 1 ? "Spiel" : "Spiele"}</span>
+      </div>
+      <div class="match-grid">${playoffGames.map(playoffMatchRow).join("")}</div>
+    </section>
+  ` : "";
+
+  gamesHost.innerHTML = playoffHtml + [...rounds.entries()].reverse().map(([round, roundMatches]) => `
     <section class="team-round">
       <div class="team-round-head">
         <h3>${round > 0 ? `Spieltag ${round}` : "Ohne Spieltag"}</h3>
         <span>${roundMatches.length} ${roundMatches.length === 1 ? "Spiel" : "Spiele"}</span>
       </div>
-      ${roundMatches.map(matchRow).join("")}
+      <div class="match-grid">${roundMatches.map(match => matchRow(match)).join("")}</div>
     </section>
   `).join("");
 }
 
+/* ---------- Modus & Teams ---------- */
 function renderModus() {
   const settings = state.settings;
+  const playoffDates = PLAYOFF_DAYS.map(day => formatDayShort(day.date)).filter(Boolean).join(" und ");
   const facts = [
     ["Format", settings.modus_1],
     ["Spielzeit", settings.modus_2],
@@ -1056,7 +1605,9 @@ function renderModus() {
     ["Cap", settings.cap_mode],
     ["Start", settings.start_time ? `${settings.start_time} Uhr` : ""],
     ["Spiel 1", timeRange(settings.spiel_1_start, settings.spiel_1_ende)],
-    ["Spiel 2", timeRange(settings.spiel_2_start, settings.spiel_2_ende)]
+    ["Spiel 2", timeRange(settings.spiel_2_start, settings.spiel_2_ende)],
+    ["Playoffs", state.playoffs.length ? "8 Teams · K.-o. · Plätze 1–8" : ""],
+    ["Playoff-Termine", playoffDates]
   ].filter(([, value]) => clean(value));
 
   $("#modeMeta").textContent = settings.season ? `Saison ${settings.season}` : "";
@@ -1107,7 +1658,7 @@ function teamCard(team) {
   }
 
   return `
-    <article class="team-card">
+    <article class="team-card" style="--team:${team.color}">
       <a class="team-head" href="#team/${encodeURIComponent(team.id)}">
         <span class="swatch" style="background:${team.color}" aria-hidden="true"></span>
         <h3>${escapeHtml(team.name)}</h3>
