@@ -86,18 +86,18 @@ const LEAGUE_MATCHES = [
   { match_id: "R06G2", round: 6, game_no: 2, home_team_id: "BI", away_team_id: "WB", home_score: 8, away_score: 12, status: "finished" },
   { match_id: "R06G3", round: 6, game_no: 3, home_team_id: "WI", away_team_id: "AB", home_score: 7, away_score: 10, status: "finished" },
   { match_id: "R06G4", round: 6, game_no: 4, home_team_id: "AL", away_team_id: "KA", home_score: 11, away_score: 12, status: "finished" },
-  { match_id: "R06G5", round: 6, game_no: 5, home_team_id: "TU", away_team_id: "BI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R06G6", round: 6, game_no: 6, home_team_id: "WI", away_team_id: "GI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R06G7", round: 6, game_no: 7, home_team_id: "AL", away_team_id: "WB", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R06G8", round: 6, game_no: 8, home_team_id: "KA", away_team_id: "AB", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G1", round: 7, game_no: 1, home_team_id: "WI", away_team_id: "TU", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G2", round: 7, game_no: 2, home_team_id: "AL", away_team_id: "BI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G3", round: 7, game_no: 3, home_team_id: "KA", away_team_id: "GI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G4", round: 7, game_no: 4, home_team_id: "AB", away_team_id: "WB", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G5", round: 7, game_no: 5, home_team_id: "TU", away_team_id: "AL", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G6", round: 7, game_no: 6, home_team_id: "KA", away_team_id: "WI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G7", round: 7, game_no: 7, home_team_id: "AB", away_team_id: "BI", home_score: null, away_score: null, status: "scheduled" },
-  { match_id: "R07G8", round: 7, game_no: 8, home_team_id: "WB", away_team_id: "GI", home_score: null, away_score: null, status: "scheduled" }
+  { match_id: "R06G5", round: 6, game_no: 5, home_team_id: "TU", away_team_id: "BI", home_score: 10, away_score: 9, status: "finished" },
+  { match_id: "R06G6", round: 6, game_no: 6, home_team_id: "WI", away_team_id: "GI", home_score: 10, away_score: 11, status: "finished" },
+  { match_id: "R06G7", round: 6, game_no: 7, home_team_id: "AL", away_team_id: "WB", home_score: 11, away_score: 10, status: "finished" },
+  { match_id: "R06G8", round: 6, game_no: 8, home_team_id: "KA", away_team_id: "AB", home_score: 6, away_score: 7, status: "finished" },
+  { match_id: "R07G1", round: 7, game_no: 1, home_team_id: "WI", away_team_id: "TU", home_score: 9, away_score: 5, status: "finished" },
+  { match_id: "R07G2", round: 7, game_no: 2, home_team_id: "AL", away_team_id: "BI", home_score: 10, away_score: 7, status: "finished" },
+  { match_id: "R07G3", round: 7, game_no: 3, home_team_id: "KA", away_team_id: "GI", home_score: 14, away_score: 3, status: "finished" },
+  { match_id: "R07G4", round: 7, game_no: 4, home_team_id: "AB", away_team_id: "WB", home_score: 11, away_score: 7, status: "finished" },
+  { match_id: "R07G5", round: 7, game_no: 5, home_team_id: "TU", away_team_id: "AL", home_score: 10, away_score: 5, status: "finished" },
+  { match_id: "R07G6", round: 7, game_no: 6, home_team_id: "KA", away_team_id: "WI", home_score: 10, away_score: 11, status: "finished" },
+  { match_id: "R07G7", round: 7, game_no: 7, home_team_id: "AB", away_team_id: "BI", home_score: 11, away_score: 3, status: "finished" },
+  { match_id: "R07G8", round: 7, game_no: 8, home_team_id: "WB", away_team_id: "GI", home_score: 11, away_score: 9, status: "finished" }
 ];
 
 const TEAM_QUOTES = {
