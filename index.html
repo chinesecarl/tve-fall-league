@@ -10,9 +10,9 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://chinesecarl.github.io/tve-fall-league/">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#0a1913">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f241b'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23d8b56a' stroke-width='2.5'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f0d595' text-anchor='middle'%3ETVE%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2026-12-01r">
+  <meta name="theme-color" content="#0e1613">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314211c'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23c2a46c' stroke-width='2.5'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23d9c394' text-anchor='middle'%3ETVE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=2026-12-01t">
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -53,12 +53,12 @@
         <svg class="po-hero-art" viewBox="0 0 1000 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
           <defs>
             <linearGradient id="treeFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1c3d30"/>
-              <stop offset="1" stop-color="#14302a" stop-opacity=".2"/>
+              <stop offset="0" stop-color="#1e3129"/>
+              <stop offset="1" stop-color="#16251f" stop-opacity=".2"/>
             </linearGradient>
             <linearGradient id="treeNear" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#16362a"/>
-              <stop offset="1" stop-color="#0f251c"/>
+              <stop offset="0" stop-color="#192a23"/>
+              <stop offset="1" stop-color="#121f1a"/>
             </linearGradient>
           </defs>
           <g fill="url(#treeFar)">
@@ -195,17 +195,48 @@
       </div>
       <div class="team-grid" id="teamGrid"></div>
     </section>
+
+    <aside class="mvp-banner" id="mvpBanner" aria-labelledby="mvpBannerTitle">
+      <div class="mvp-banner-text">
+        <p class="kicker">MVP-Auswertung &middot; Saison 2026/27</p>
+        <h2 id="mvpBannerTitle">Bist du der Fall League MVP?</h2>
+        <p class="mvp-banner-copy" id="mvpBannerCopy">Alle Vorrundenspiele sind ausgewertet. Schau dir jetzt die offizielle Auswertung an.</p>
+      </div>
+      <button class="mvp-btn" id="mvpBannerBtn" type="button" data-mvp-open>Jetzt herausfinden</button>
+    </aside>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span class="status" role="status" aria-live="polite"><span class="dot demo" id="statusDot"></span><span id="dataStatus">Lade Daten &hellip;</span></span>
       <span id="updatedAt"></span>
+      <span id="mvpCounter" class="mvp-counter" hidden></span>
       <span class="footer-brand" id="footerBrand">TVE Fall League</span>
     </div>
   </footer>
 
+  <div class="mvp-toast" id="mvpToast" role="region" aria-label="MVP-Hinweis" hidden>
+    <div class="mvp-toast-body">
+      <p class="mvp-toast-kicker">Neu &middot; MVP 2026/27</p>
+      <p class="mvp-toast-title">Bist du der Fall League MVP?</p>
+    </div>
+    <div class="mvp-toast-actions">
+      <button class="mvp-toast-btn" type="button" data-mvp-open>Ansehen</button>
+      <button class="mvp-toast-close" id="mvpToastClose" type="button" aria-label="Hinweis schlie&szlig;en">&times;</button>
+    </div>
+  </div>
+
+  <div class="mvp-modal" id="mvpModal" role="dialog" aria-modal="true" aria-label="Video" hidden>
+    <div class="mvp-backdrop" data-mvp-close></div>
+    <div class="mvp-dialog">
+      <button class="mvp-close" id="mvpModalClose" type="button" data-mvp-close aria-label="Schlie&szlig;en">&times;</button>
+      <div class="mvp-video-wrap">
+        <video id="mvpVideo" src="media/mvp-2026.mp4" controls playsinline webkit-playsinline preload="none"></video>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
-  <script src="app.js?v=2026-12-01r"></script>
+  <script src="app.js?v=2026-12-01t"></script>
 </body>
 </html>

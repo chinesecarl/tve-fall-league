@@ -1724,10 +1724,196 @@ function scheduleAutoRefresh() {
   }, CONFIG.autoRefreshMinutes * 60 * 1000);
 }
 
+/* =========================================================
+   MVP-Video-Hinweis, Modal & Counter
+   ========================================================= */
+function setupMvpFeature() {
+  const modal = $("#mvpModal");
+  const video = $("#mvpVideo");
+  const toast = $("#mvpToast");
+  const toastClose = $("#mvpToastClose");
+  const modalClose = $("#mvpModalClose");
+  const banner = $("#mvpBanner");
+  const bannerTitle = $("#mvpBannerTitle");
+  const bannerCopy = $("#mvpBannerCopy");
+  const bannerBtn = $("#mvpBannerBtn");
+  const counterEl = $("#mvpCounter");
+  if (!modal || !video) return;
+
+  const TOAST_KEY = "tve_mvp_toast_seen";
+  const SEEN_KEY = "tve_mvp_seen_v1";
+  const COUNTER_BASE = "https://countapi.mileshilliard.com/api/v1";
+  const COUNTER_KEY = "tve-fall-league-2026-mvp-live";
+  let lastTrigger = null;
+  let currentCount = null;
+
+  function hasSeenMvp() {
+    try {
+      return localStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function markSeenMvp() {
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+  }
+
+  function applySeenState() {
+    if (toast) toast.hidden = true;
+    if (banner) banner.classList.add("is-done");
+    if (bannerTitle) bannerTitle.textContent = "Auswertung abgeschlossen";
+    if (bannerCopy) bannerCopy.textContent = "Du hast deinen MVP-Status bereits gesehen. Weitersagen verboten.";
+    if (bannerBtn) bannerBtn.hidden = true;
+  }
+
+  function renderMvpCounter(value) {
+    if (!counterEl || !Number.isFinite(value)) return;
+    currentCount = Math.max(0, Math.floor(value));
+    counterEl.textContent = `MVPs gefunden: ${currentCount}`;
+    counterEl.hidden = false;
+  }
+
+  async function loadMvpCounter() {
+    if (!counterEl) return;
+    try {
+      const res = await fetch(`${COUNTER_BASE}/get/${encodeURIComponent(COUNTER_KEY)}`, {
+        cache: "no-store"
+      });
+      if (res.status === 404) {
+        renderMvpCounter(0);
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      const val = Number(data && data.value);
+      if (Number.isFinite(val)) renderMvpCounter(val);
+    } catch {
+      // Offline or blocked: keep footer clean.
+    }
+  }
+
+  async function recordMvpClick() {
+    if (currentCount !== null) {
+      renderMvpCounter(currentCount + 1);
+    }
+
+    try {
+      const res = await fetch(`${COUNTER_BASE}/hit/${encodeURIComponent(COUNTER_KEY)}`, {
+        cache: "no-store"
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const val = Number(data && data.value);
+      if (Number.isFinite(val)) renderMvpCounter(val);
+    } catch {
+      // Ignore network errors so video playback is never affected.
+    }
+  }
+
+  function dismissToast() {
+    if (!toast) return;
+    toast.hidden = true;
+    try {
+      sessionStorage.setItem(TOAST_KEY, "1");
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+  }
+
+  function openMvpModal(trigger) {
+    if (hasSeenMvp()) {
+      applySeenState();
+      return;
+    }
+
+    lastTrigger = trigger || document.activeElement;
+    markSeenMvp();
+    dismissToast();
+    applySeenState();
+    recordMvpClick();
+    modal.hidden = false;
+    document.body.classList.add("has-modal");
+    video.currentTime = 0;
+    video.muted = false;
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Leave native controls visible if the browser blocks playback.
+      });
+    }
+
+    if (modalClose) modalClose.focus({ preventScroll: true });
+  }
+
+  function closeMvpModal() {
+    if (modal.hidden) return;
+    video.pause();
+    video.currentTime = 0;
+    modal.hidden = true;
+    document.body.classList.remove("has-modal");
+    if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger) && !lastTrigger.hidden) {
+      lastTrigger.focus({ preventScroll: true });
+    }
+    lastTrigger = null;
+  }
+
+  $$("[data-mvp-open]").forEach(btn => {
+    btn.addEventListener("click", () => openMvpModal(btn));
+  });
+
+  $$("[data-mvp-close]").forEach(el => {
+    el.addEventListener("click", closeMvpModal);
+  });
+
+  if (toastClose) {
+    toastClose.addEventListener("click", dismissToast);
+  }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !modal.hidden) {
+      closeMvpModal();
+    }
+  });
+
+  video.addEventListener("timeupdate", () => {
+    if (video.currentTime >= 60) {
+      video.pause();
+    }
+  });
+
+  loadMvpCounter();
+
+  if (hasSeenMvp()) {
+    applySeenState();
+    return;
+  }
+
+  if (toast) {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(TOAST_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+    if (!seen) {
+      setTimeout(() => {
+        if (modal.hidden && !hasSeenMvp()) toast.hidden = false;
+      }, 2200);
+    }
+  }
+}
+
 function init() {
   $("#refreshBtn").addEventListener("click", () => loadData());
   $("#roundChips").addEventListener("click", handleRoundClick);
   $("#standings").addEventListener("click", handleStandingsClick);
+  setupMvpFeature();
 
   window.addEventListener("hashchange", () => {
     render();
