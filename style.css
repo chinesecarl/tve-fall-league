@@ -696,7 +696,7 @@ body.has-modal{overflow:hidden}
 
 .mvp-modal{
   position:fixed;inset:0;z-index:120;
-  display:grid;place-items:center;padding:56px 20px 24px;
+  display:grid;place-items:center;padding:20px;
 }
 .mvp-backdrop{
   position:absolute;inset:0;
@@ -704,22 +704,32 @@ body.has-modal{overflow:hidden}
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 .mvp-dialog{
-  position:relative;z-index:1;width:min(900px, 100%);
+  position:relative;z-index:1;width:min(880px, 100%);
+  padding:16px 18px 18px;border-radius:18px;
+  border:1px solid rgba(194,164,108,.24);
+  background:linear-gradient(165deg, #172721 0%, #101b17 100%);
+  box-shadow:0 28px 70px -24px rgba(0,0,0,.95);
+}
+.mvp-dialog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:12px;
+}
+.mvp-dialog-head h2{
+  font-family:var(--serif);font-weight:500;font-size:clamp(18px,2.6vw,24px);
+  line-height:1.2;color:var(--ink);
 }
 .mvp-close{
-  position:absolute;top:-44px;right:0;
-  width:34px;height:34px;padding:0;
+  width:34px;height:34px;flex-shrink:0;padding:0;
   border:1px solid var(--line-strong);border-radius:50%;
-  background:rgba(18,30,25,.88);color:var(--muted);cursor:pointer;
+  background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;
   display:grid;place-items:center;font-size:21px;line-height:1;
   transition:color .15s, border-color .15s, background .15s;
 }
 .mvp-close:hover{color:var(--gold-2);border-color:var(--gold);background:rgba(194,164,108,.1)}
 
 .mvp-video-wrap{
-  width:100%;aspect-ratio:16 / 9;border-radius:14px;overflow:hidden;
-  background:#000;border:1px solid rgba(194,164,108,.22);
-  box-shadow:0 28px 70px -24px rgba(0,0,0,.95);
+  width:100%;aspect-ratio:16 / 9;border-radius:12px;overflow:hidden;
+  background:#000;border:1px solid var(--line);
 }
 .mvp-video-wrap video{
   width:100%;height:100%;display:block;object-fit:contain;background:#000;
@@ -776,7 +786,8 @@ body.has-modal{overflow:hidden}
   .mvp-banner{flex-direction:column;align-items:flex-start;padding:18px 20px;gap:14px;margin-top:40px}
   .mvp-btn{width:100%;text-align:center}
   .mvp-toast{left:14px;right:14px;bottom:14px;max-width:none;padding:12px 14px}
-  .mvp-modal{padding:54px 12px 18px}
+  .mvp-modal{padding:12px}
+  .mvp-dialog{padding:14px 14px 16px;border-radius:16px}
 }
 
 @media (max-width:620px){
