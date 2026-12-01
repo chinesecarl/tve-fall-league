@@ -643,8 +643,6 @@ body.has-modal{overflow:hidden}
   line-height:1.12;letter-spacing:-.015em;margin:6px 0 6px;color:var(--ink);
 }
 .mvp-banner-copy{font-size:13.5px;line-height:1.5;color:var(--muted);max-width:560px}
-.mvp-banner.is-done{border-color:var(--line-strong);opacity:.88}
-.mvp-banner.is-done::before{opacity:.25}
 
 .mvp-btn{
   flex-shrink:0;padding:11px 20px;border:0;border-radius:999px;cursor:pointer;

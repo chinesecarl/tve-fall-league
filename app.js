@@ -1734,9 +1734,6 @@ function setupMvpFeature() {
   const toastClose = $("#mvpToastClose");
   const modalClose = $("#mvpModalClose");
   const banner = $("#mvpBanner");
-  const bannerTitle = $("#mvpBannerTitle");
-  const bannerCopy = $("#mvpBannerCopy");
-  const bannerBtn = $("#mvpBannerBtn");
   const counterEl = $("#mvpCounter");
   if (!modal || !video) return;
 
@@ -1765,10 +1762,7 @@ function setupMvpFeature() {
 
   function applySeenState() {
     if (toast) toast.hidden = true;
-    if (banner) banner.classList.add("is-done");
-    if (bannerTitle) bannerTitle.textContent = "Auswertung abgeschlossen";
-    if (bannerCopy) bannerCopy.textContent = "Du hast deinen MVP-Status bereits gesehen. Weitersagen verboten.";
-    if (bannerBtn) bannerBtn.hidden = true;
+    if (banner) banner.hidden = true;
   }
 
   function renderMvpCounter(value) {
