@@ -1743,6 +1743,16 @@ function setupMvpFeature() {
   const COUNTER_KEY = "tve-fall-league-2026-mvp-live";
   let lastTrigger = null;
   let currentCount = null;
+  let videoWarmed = false;
+
+  function warmVideo() {
+    if (videoWarmed || hasSeenMvp()) return;
+    videoWarmed = true;
+    video.preload = "auto";
+    if (video.readyState === 0) {
+      video.load();
+    }
+  }
 
   function hasSeenMvp() {
     try {
@@ -1826,14 +1836,10 @@ function setupMvpFeature() {
     }
 
     lastTrigger = trigger || document.activeElement;
-    markSeenMvp();
-    dismissToast();
-    applySeenState();
-    recordMvpClick();
     modal.hidden = false;
     document.body.classList.add("has-modal");
-    video.currentTime = 0;
-    video.muted = false;
+    if (video.currentTime > 0.1) video.currentTime = 0;
+    if (video.muted) video.muted = false;
 
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
@@ -1841,6 +1847,11 @@ function setupMvpFeature() {
         // Leave native controls visible if the browser blocks playback.
       });
     }
+
+    markSeenMvp();
+    dismissToast();
+    applySeenState();
+    setTimeout(recordMvpClick, 400);
 
     if (modalClose) modalClose.focus({ preventScroll: true });
   }
@@ -1858,6 +1869,8 @@ function setupMvpFeature() {
   }
 
   $$("[data-mvp-open]").forEach(btn => {
+    btn.addEventListener("pointerdown", warmVideo, { passive: true });
+    btn.addEventListener("touchstart", warmVideo, { passive: true });
     btn.addEventListener("click", () => openMvpModal(btn));
   });
 
@@ -1887,6 +1900,8 @@ function setupMvpFeature() {
     applySeenState();
     return;
   }
+
+  setTimeout(warmVideo, 400);
 
   if (toast) {
     let seen = false;
